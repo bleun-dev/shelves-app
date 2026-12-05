@@ -1,0 +1,13 @@
+{
+  "name": "blossom-nightly",
+  "private": true,
+  "description": "Calcul de nuit de Blossom : statistiques du groupe, tendances et listes par genre (Hardcover)",
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "scripts": {
+    "start": "node --experimental-strip-types --no-warnings src/index.ts"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.0"
+  }
+}

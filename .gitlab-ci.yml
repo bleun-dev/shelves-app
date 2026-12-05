@@ -1,0 +1,24 @@
+# CI de Blossom : le calcul de nuit (dossier nightly/).
+
+stages:
+  - nightly
+
+nightly:
+  stage: nightly
+  image: node:22
+  # Ne tourne que dans un pipeline planifié (Build → Pipeline schedules), jamais à chaque push.
+  # Variables à définir dans Settings → CI/CD → Variables (voir README, « Calcul de nuit ») :
+  #   FIREBASE_SERVICE_ACCOUNT (type « Fichier »), HARDCOVER_TOKEN
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  # Si le GitLab de l'école impose des « tags » pour choisir un runner, ajoute-les ici, ex. :
+  # tags: [docker]
+  cache:
+    key: nightly-npm
+    paths:
+      - nightly/.npm/
+  script:
+    - cd nightly
+    - npm ci --cache .npm --prefer-offline
+    - npm start
+  timeout: 45 minutes
