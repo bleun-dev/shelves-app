@@ -1,9 +1,11 @@
 # Blossom
 
-Application web de listes de lecture partagées entre amies : on range ses livres, on les note, on écrit des critiques et on se recommande des lectures. Elle est pensée pour le téléphone et s'installe sur l'écran d'accueil (PWA).
+Application mobile de listes de lecture partagées entre amies : on range ses livres, on les note, on écrit des critiques et on se recommande des lectures.
+
+Blossom est une **PWA (Progressive Web App)** conçue d'abord pour le téléphone : elle s'installe sur l'écran d'accueil et s'utilise comme une application, sur iPhone comme sur Android, sans passer par les stores.
 
 <p align="center">
-  <img src="docs/blossom-bibliotheque.png" alt="Blossom : la page Ma bibliothèque" width="800">
+  <img src="docs/blossom-apercu.png" alt="Aperçu de Blossom : bibliothèque, fil d’activité et profil" width="900">
 </p>
 
 ## Fonctionnalités
@@ -15,6 +17,20 @@ Application web de listes de lecture partagées entre amies : on range ses livre
 - **Pour toi** : suggestions selon ses lectures, celles de ses amies et l'envie du moment.
 - **Profil** : étagère illustrée à décorer, objectif de l'année, bilan annuel, genres et livres préférés.
 - **Import** depuis Goodreads ou Babelio, mode clair et sombre, tutoriel au premier lancement.
+
+## Une application mobile, sous forme de PWA
+
+Blossom n'est pas une application native (Swift / Kotlin) publiée sur l'App Store ou Google Play. C'est une application web qui se comporte comme une application mobile :
+
+- **Installable** : depuis le navigateur du téléphone (*Ajouter à l'écran d'accueil*), avec son icône, son nom et son écran de démarrage.
+- **Plein écran** : elle s'ouvre sans barre d'adresse, comme une application.
+- **Pensée pour le tactile** : barre de navigation en bas, panneaux qui montent du bas de l'écran, glisser-déposer pour décorer l'étagère, scan du code-barres avec l'appareil photo.
+- **Rapide au lancement** : un service worker met l'application en cache.
+- **Adaptée aux grands écrans** : le même code s'affiche aussi sur ordinateur, avec une mise en page sur deux colonnes.
+
+**Pourquoi une PWA ?** Un seul code pour iPhone, Android et ordinateur. Pas de compte développeur payant ni de validation par les stores. Une mise à jour arrive chez tout le monde dès qu'elle est déployée. L'application reste gratuite à héberger (Firebase, offre gratuite).
+
+**Les limites** : l'accès au téléphone est plus restreint que pour une application native. Par exemple, il n'y a pas de notifications push sans serveur, et sur iPhone elles exigent que l'application soit installée.
 
 ## Stack
 
