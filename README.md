@@ -1,119 +1,72 @@
-# Examen - ASM
+# Blossom
 
-Examen d'Assembleur ARM 32 bits - Part 2 v2 - 2023-2024 / durée : 1h30
+Application web de listes de lecture partagées entre amies : on range ses livres, on les note, on écrit des critiques et on se recommande des lectures. Elle est pensée pour le téléphone et s'installe sur l'écran d'accueil (PWA).
 
-**Communications interdites**
+<p align="center">
+  <img src="docs/blossom-bibliotheque.png" alt="Blossom : la page Ma bibliothèque" width="800">
+</p>
 
-Il est formellement interdit de communiquer, que ce soit avec un humain ou une I.A. et/ou de partager un document ou une information.
+## Fonctionnalités
 
-**Actes non autorisés**
-En application de la règle précédente, vous n'avez pas le droit d'accéder aux sites permettant de communiquer et/ou d'échanger des documents. Vous n'avez ainsi pas le droit d'aller sur Facebook (messenger), Discord, Google Drive, ...
-Afin de vérifier qu'il n'y a eu aucune communication, l'historique de votre navigateur web pourra etre examiné. Vous n'avez donc pas le droit de supprimer l'historique de votre navigateur web (étant donné que c'est celui du compte exam que vous etes en train d'utiliser).
+- **Bibliothèque** : étagères À lire / En cours / Lu / Abandonné, collections par tags, tri, progression en pages ou en %, série de jours de lecture, journal de lecture.
+- **Recherche** par titre ou auteur, scan du code-barres, parcours par genre : tendances, populaires, mieux notés, nouveautés.
+- **Fiche livre** : note en demi-étoiles, critique (spoilers masqués), citations, avis et réactions des amies, livres de la même série, du même auteur et similaires.
+- **Social** : fil d'activité, posts et sondages, recommandations, demandes « envie de… », lectures communes, prêts.
+- **Pour toi** : suggestions selon ses lectures, celles de ses amies et l'envie du moment.
+- **Profil** : étagère illustrée à décorer, objectif de l'année, bilan annuel, genres et livres préférés.
+- **Import** depuis Goodreads ou Babelio, mode clair et sombre, tutoriel au premier lancement.
 
-**Documents autorisés**
+## Stack
 
-Vous avez droit à tous vos documents et notes, à (presque) tout internet, à condition de respecter les regles précedentes.
+- **Front** : React 19, TypeScript, Vite, React Router, TanStack Query
+- **Backend** : Firebase (Authentication Google, Firestore, Hosting). Il n'y a pas de serveur : les règles `firestore.rules` décident qui peut lire et écrire quoi.
+- **Données livres** : Google Books, Open Library, Hardcover
+- **CI** : un job GitLab planifié chaque nuit (`nightly/`)
 
-**Vous n'avez le droit à AUCUNE I.A., qu'elle soit gratuite ou payante. VOUS N'AVEZ NOTAMMENT PAS LE DROIT A COPILOT !!!**
+## Lancer en local
 
+Prérequis : Node 22 (`nvm use`), un projet Firebase avec Authentication (fournisseur Google) et Firestore.
 
-# Structure
-L’examen est divisé en 2 sections : 
+```bash
+npm install
+cp .env.example .env.local   # puis remplir la config Firebase
+npm run dev
+```
 
-- Section **instaban** :
-Ces questions, très simples, correspondent à des savoirs essentiels, les bases de ce module, indispensables pour valider le module. Ces questions ne rapportent pas de points, mais ne pas répondre ou avoir faux à l’une de ces réponses implique l’invalidation directe du module et l’arrêt direct de la correction.
-- Section **Story Mode** :
-Les questions de cette section rapportent des points dans le barème standard, sur 20.
+L'accès est réservé à une liste d'adresses : dans Firestore, chaque amie est un document de la collection `allowedEmails` dont l'identifiant est son adresse Gmail, en minuscules.
 
+## Déployer
 
-# Enoncé 
+```bash
+npm run build && firebase deploy --only firestore:rules,hosting
+```
 
-Vous avez dans le répertoire 3 fichiers : 
-- "code.c", un programme en C
-- "code.s", sa traduction en assembleur
-- "reponses.txt", le fichier sur lequel vous devez répondre
+## Calcul de nuit
 
-**NE SERONT PRISE EN COMPTE QUE LES REPONSES INSCRITES DANS LE FICHIER "reponses.txt", ET POUSSEES A TEMPS SUR LE GITLAB DE L'ECOLE.**
+Le script `nightly/` tourne chaque nuit dans un pipeline GitLab planifié. Il prépare dans Firestore les statistiques du groupe, ainsi que les tendances et les listes par genre tirées de Hardcover. Chaque étape est indépendante : si une source ne répond pas, l'app garde les résultats de la veille.
 
-Vous aurez besoin de lancer l'utilitaire suivant : 
-```/opt/VisUAL2/VisUAL2.1.7.0.AppImage```
-Si une erreur apparait lors du premier lancement, ce n'est pas grave. Tuez le processus avec un ```CTRL-C``` et recommencez.
+Variables GitLab (Settings → CI/CD → Variables) :
 
+| Variable | Contenu |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | clé de compte de service Firebase (type *Fichier*, protégée). Elle ne doit jamais être dans le dépôt. |
+| `HARDCOVER_TOKEN` | jeton de l'API Hardcover (masqué, protégé), à renouveler chaque 1er janvier |
 
-# Instaban
+Pour le lancer à la main : `cd nightly && npm ci && FIREBASE_SERVICE_ACCOUNT=cle.json HARDCOVER_TOKEN=… npm start`
 
-## Question 0x00 
-
-Inscrivez dans le fichier réponse : 
-- votre nom et prénom
-- le login du compte d'examen
-- l'adresse IP de la machine de l'école (en 100.xxx.xxx.xxx)
-
-## Question 0x01
-
-Avec un CPU ayant une architecture 32 bits, quelle est la taille maximale de l'espace mémoire adressable :
-- 32 bits
-- 32 octets
-- 64 Ko
-- 4 Go
-- 32 Go
-
-Recopiez la ou les bonnes lignes dans le fichier réponse.
-
-## Question 0x02
-
-Le registre PC (Program Counter - R15) contient : 
-- le décompte de programmes déjà exécuté
-- le nombre d'instructions exécutées
-- l'adresse mémoire de la prochaine instruction à exécuter
-- le contenu de la prochaine instruction à exécuter (opcode + opérandes)
-
-Recopiez la ou les bonnes lignes dans le fichier réponse.
-
-## Question 0x03
-
-Pour augmenter le nombre de registres utilisables de mon CPU, je dois :
-- ajouter un nouveau disque SSD
-- ajouter des barettes de RAM
-- ajouter une nouvelle MMU
-- je ne peux pas, le nombre de registres est une caratéristique physique du CPU
-
-Recopiez la ou les bonnes lignes dans le fichier réponse.
-
-## Question 0x04
+## Structure
 
 ```
-int* f() {
-    int a = 0xBAD;
-    return &a;
-}
+src/
+  pages/        un fichier par écran
+  components/   composants réutilisables (book/ : sections de la fiche livre)
+  books/        sources de livres, recherche, genres
+  shelves/      bibliothèque : entrées, progression, sessions de lecture
+  shelf/        étagère illustrée et décorations
+  social/       posts, recommandations, citations, lectures communes…
+  suggestions/  « Pour toi »
+  import/       import Goodreads / Babelio
+nightly/        calcul de nuit (Node, firebase-admin)
+firestore.rules règles de sécurité
+public/         manifest, service worker et icônes de la PWA
 ```
-En C, dans le cadre d'un programme plus grand, cette fonction ne fait pas ce qui est attendu parce qu'en ASM :
-- la variable *a* est locale et donc __forcément__ dans un registre comme toute variable locale
-- la variable *a* n'est plus valide à la sortie de la fonction car son stack frame a été dépilé (LMDFD final de la fonction)
-- la variable *a* contient un trop grand nombre de bits à 1 pour une instruction sur 32 bits
-- la fonction fait ce qui est attendu, retourne bien l'adresse de *a* et il n'y a aucun effet de bord si le programme écrit à cette adresse plus tard 
-
-Recopiez la ou les bonnes lignes dans le fichier réponse.
-
-# Story Mode
-
-## Question 0x11
-
-Il y a 2 erreurs de traduction du fichier C en fichier assembleur. 
-Pour chacune de ces 2 erreurs, indiquez dans le fichier assembleur : 
-- le numéro de la ligne assembleur qui est fausse
-- la correction à apporter
-
-## Question 0x12 
-
-En considérant les 2 erreurs comme corrigées, et en suivant le formalisme de la pile déjà vu en TD et commencée dans le fichier reponse, complétez (et modifiez si besoin) le schéma de la pile **juste avant** l'execution de la ligne 97 (label *FINAL*) du fichier ASM.
-
-Vous mettrez les valeurs des variables au même format que dans le code C correspodant (en décimal ou en hexa), et les adresses en hexa.
-Vous ne mettrez pas les valeurs des registres sauvegardés, mais la signification de sauvegarde seulement - comme sur l'exemple donné en TD.
-
-N'oubliez pas de mettre à jour BP et SP (qui ne sont donnés qu'à titre d'exemple dans la pile déjà écrite)
-
-## Question 0x13
-
-Si on décommente la ligne 12, quelle est la valeur affichée à l'écran ? (Il est bien sur interdit de compiler le fichier C pour répondre à cette question).
